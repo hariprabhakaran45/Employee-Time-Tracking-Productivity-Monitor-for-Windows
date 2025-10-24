@@ -52,4 +52,4 @@ The application is now available as a compiled executable file (.exe) that can r
 pip install -r requirements.txt
 
 #build the application
-pyinstaller --onefile --windowed --add-data "logo.png;." Chintam_Timer_System.py
+pyinstaller --onefile --windowed --add-data "logo.png;." login_app.py
