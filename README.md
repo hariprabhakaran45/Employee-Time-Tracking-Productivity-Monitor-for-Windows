@@ -2,7 +2,7 @@
 
 A comprehensive desktop application for tracking employee work hours, breaks, and productivity with automatic idle detection and keyboard monitoring.
 
-## 🚀 Available as Standalone Application
+##  Available as Standalone Application
 
 The application is now available as a compiled executable file (.exe) that can run directly on Windows systems without requiring Python installation.
 
@@ -13,23 +13,23 @@ The application is now available as a compiled executable file (.exe) that can r
 
 ## Features
 
-### 🕒 Core Functionality
+### Core Functionality
 - **Real-time Timer Tracking**: Monitor active work hours with live timer display
 - **Break Management**: Manual break controls with customizable break types
 - **Automatic Idle Detection**: System automatically detects inactivity and triggers breaks
 - **Keyboard Monitoring**: Detects repetitive key presses and triggers breaks to prevent burnout
 
-### 🔐 Authentication & Security
+### Authentication & Security
 - Secure employee login with company code verification
 - Token-based authentication session management
 - Automatic session expiration handling
 
-### 📊 Work Reporting
+### Work Reporting
 - **Daily Work Summary**: Tasks completed, achievements, and concerns tracking
 - **Automated Break Logging**: Both manual and system-triggered breaks
 - **Comprehensive Reporting**: Detailed work session data for analysis
 
-### 🎨 User Experience
+### User Experience
 - Modern, intuitive UI with gradient designs
 - Responsive controls and real-time status updates
 - Professional branding with company logo support
@@ -50,3 +50,6 @@ The application is now available as a compiled executable file (.exe) that can r
 #### Step 1: Install Dependencies
 ```bash
 pip install -r requirements.txt
+
+#build the application
+pyinstaller --onefile --windowed --add-data "logo.png;." Chintam_Timer_System.py
