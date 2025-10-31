@@ -40,6 +40,7 @@ class ScreenshotManager:
             self.screenshot_thread.start()
             print(f"Screenshot capture started with first interval: {self.screenshot_interval} seconds")
 
+
     def stop_screenshot_capture(self):
         """Stop automatic screenshot capture"""
         if self.screenshot_running:

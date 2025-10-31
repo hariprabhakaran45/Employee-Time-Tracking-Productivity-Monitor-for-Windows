@@ -52,4 +52,7 @@ The application is now available as a compiled executable file (.exe) that can r
 pip install -r requirements.txt 
 
 #build the application
-pyinstaller --onefile --windowed --add-data "logo.png;." --name CTION main.py
+pyinstaller --onefile --windowed --add-data "logo.png;." --hidden-import=pynput.keyboard._win32 --hidden-import=pynput.mouse._win32 --hidden-import=PIL --hidden-import=PIL._imaging --hidden-import=PIL._imagingft --hidden-import=pyautogui --hidden-import=pyscreeze --hidden-import=pythoncom --hidden-import=pywintypes --collect-all pynput --collect-all PIL --collect-all pyautogui --collect-all pyscreeze --name CTION main.py
+
+#or 
+pyinstaller build.spec

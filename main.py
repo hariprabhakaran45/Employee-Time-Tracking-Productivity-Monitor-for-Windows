@@ -242,6 +242,8 @@ class screenshotmanager:
             scale_factor = 0.9
             current_scale = 1.0
             
+
+            
             while current_scale > 0.5:  # Don't go below 50% of original size
                 current_scale *= scale_factor
                 new_width = int(width * current_scale)

@@ -14,5 +14,6 @@ class WindowsIdleDetector:
         millis = win32api.GetTickCount() - lii.dwTime
         return millis / 1000
 
+
     def is_idle(self):
         return self.get_idle_time() > self.threshold

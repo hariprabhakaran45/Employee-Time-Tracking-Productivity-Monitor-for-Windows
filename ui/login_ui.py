@@ -217,6 +217,7 @@ class LoginUI:
         if not self.current_user:
             self.current_user = self.email_entry.get().strip()
 
+
         # Update status and proceed to dashboard
         if hasattr(self, 'status_label') and self.status_label.winfo_exists():
             self.status_label.config(text="Login successful! Loading dashboard...", fg='#38a169')

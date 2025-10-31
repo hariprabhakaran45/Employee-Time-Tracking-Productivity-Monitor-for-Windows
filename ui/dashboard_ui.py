@@ -168,6 +168,7 @@ class DashboardUI:
             print(f"▶️ Timer resumed from {self.paused_time:.0f} seconds")
             self.update_timer()
             
+            
     def update_timer(self):
         if self.timer_running:
             self.elapsed_time = time.time() - self.start_time

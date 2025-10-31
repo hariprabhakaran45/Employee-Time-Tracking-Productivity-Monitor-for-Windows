@@ -11,6 +11,7 @@ class KeyboardMonitor:
         self.listener = None
         self.keyboard_break_active = False
         
+        
     def start_monitoring(self):
         """Start keyboard monitoring"""
         if not self.monitoring:
