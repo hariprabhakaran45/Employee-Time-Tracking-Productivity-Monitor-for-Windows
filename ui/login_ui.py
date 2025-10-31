@@ -1,22 +1,30 @@
 import tkinter as tk
 from tkinter import messagebox
 import threading
-from utils.api_client import APIClient
+import time
+from datetime import datetime
+from PIL import Image, ImageTk
+import os
+import sys
 
 class LoginUI:
     def __init__(self, root, app_instance):
         self.root = root
         self.app = app_instance
-        self.api_client = APIClient(app_instance)
-        
         self.setup_ui()
         
     def setup_ui(self):
+        """Setup the complete login UI"""
+        # Clear any existing widgets
         for widget in self.root.winfo_children():
             widget.destroy()
 
         # Enable close button on login screen
         self.enable_close_button()
+
+        # Load logo if not already loaded
+        if not hasattr(self.app, 'logo_images') or not self.app.logo_images:
+            self.load_logo()
 
         # Main container with gradient-like background
         main_container = tk.Frame(self.root, bg='#f0f2f5')
@@ -32,8 +40,8 @@ class LoginUI:
         logo_frame.pack(expand=True)
 
         # Use actual logo if available, otherwise fallback to emoji
-        if self.logo_images and 'login' in self.logo_images:
-            logo_icon = tk.Label(logo_frame, image=self.logo_images['login'], 
+        if hasattr(self.app, 'logo_images') and self.app.logo_images and 'login' in self.app.logo_images:
+            logo_icon = tk.Label(logo_frame, image=self.app.logo_images['login'], 
                                 bg='#667eea')
             logo_icon.pack(pady=(20, 10))
         else:
@@ -46,10 +54,7 @@ class LoginUI:
                                 font=('Arial', 24, 'bold'), fg='white', bg='#667eea')
         company_label.pack()
 
-        # Tagline - FIXED: Using proper hex color instead of RGBA
-        tagline_label = tk.Label(logo_frame, text="Employee Timer System", 
-                                font=('Arial', 12), fg='#e6e6ff', bg='#667eea')
-        tagline_label.pack(pady=(8, 0))
+        
 
         # Login Form Container with card-like appearance
         form_container = tk.Frame(main_container, bg='white', relief='flat', 
@@ -82,7 +87,6 @@ class LoginUI:
                                    highlightcolor='#4299e1', highlightbackground='#e2e8f0')
         self.email_entry.pack(fill='x', pady=(0, 0), ipady=8)
         
-
         # Password Field
         password_frame = tk.Frame(form_content, bg='white')
         password_frame.pack(fill='x', pady=(0, 15))
@@ -96,7 +100,6 @@ class LoginUI:
                                       highlightcolor='#4299e1', highlightbackground='#e2e8f0')
         self.password_entry.pack(fill='x', pady=(0, 0), ipady=8)
         
-
         # Company Code Field
         company_frame = tk.Frame(form_content, bg='white')
         company_frame.pack(fill='x', pady=(0, 20))
@@ -143,9 +146,9 @@ class LoginUI:
         footer_frame.pack(fill='x', side='bottom')
         footer_frame.pack_propagate(False)
         
-        current_year = self.get_current_year()
+        current_year = self.app.get_current_year()
         footer_label = tk.Label(footer_frame, 
-                       text=f"© {current_year} ChinTam Technologies. All rights reserved. | CTion v1.0.0", 
+                       text=f"© {current_year} ChinTam Technologies. All rights reserved.  CTion v1.0.0", 
                        font=('Arial', 9), fg='#a0aec0', bg='#f0f2f5')
         footer_label.pack(expand=True)
 
@@ -156,8 +159,56 @@ class LoginUI:
 
         # Set focus to email field
         self.email_entry.focus_set()
-        
+
+    def enable_close_button(self):
+        """Enable the close button functionality on login screen"""
+        self.root.protocol("WM_DELETE_WINDOW", self.root.destroy)
+
+    def disable_close_button(self):
+        """Disable the close button functionality on dashboard"""
+        self.root.protocol("WM_DELETE_WINDOW", self.do_nothing)
+
+    def do_nothing(self):
+        """Do nothing when close button is clicked on dashboard"""
+        pass
+
+    def load_logo(self):
+        """Load and resize logo images for different uses"""
+        try:
+            # Initialize logo_images in app if not exists
+            if not hasattr(self.app, 'logo_images'):
+                self.app.logo_images = {}
+
+            # Load the logo file
+            logo_path = "logo.png"
+            if not os.path.exists(logo_path):
+                print("⚠️ Logo file not found, using fallback")
+                self.app.logo_images = None
+                return
+
+            original_logo = Image.open(logo_path)
+            original_width, original_height = original_logo.size
+            print(f'Original Dimension: {original_width}x{original_height}')
+
+            # Resize for login screen (larger)
+            login_size = (140, 110)
+            login_logo = original_logo.resize(login_size, Image.Resampling.LANCZOS)
+            self.app.logo_images['login'] = ImageTk.PhotoImage(login_logo)
+            
+            # Resize for dashboard header (smaller)
+            header_size = (50, 50)
+            header_logo = original_logo.resize(header_size, Image.Resampling.LANCZOS)
+            self.app.logo_images['header'] = ImageTk.PhotoImage(header_logo)
+            
+            print("✅ Logo loaded successfully")
+            
+        except Exception as e:
+            print(f"❌ Logo loading error: {e}")
+            # Fallback to text if logo can't be loaded
+            self.app.logo_images = None
+
     def login(self):
+        """Handle login process"""
         email = self.email_entry.get().strip()
         password = self.password_entry.get().strip()
         company_code = self.company_entry.get().strip()
@@ -177,13 +228,13 @@ class LoginUI:
                 "Password": password, 
                 "CompanyCode": company_code
             }
-            result = self.make_api_request("POST", "/Auth/EmployeeLogin", login_data)
+            result = self.app.make_api_request("POST", "/Auth/EmployeeLogin", login_data)
             self.root.after(0, self.process_login_response, result)
 
         threading.Thread(target=thread_login, daemon=True).start()
 
-        
     def process_login_response(self, result):
+        """Process the login API response"""
         # Only update UI if we're still on login screen
         if hasattr(self, 'login_button') and self.login_button.winfo_exists():
             self.login_button.config(state='normal', text="SIGN IN", bg='#667eea')
@@ -206,20 +257,17 @@ class LoginUI:
             return
 
         # Store token globally
-        global AUTH_TOKEN
-        AUTH_TOKEN = token
-        self.auth_token = token
+        self.app.AUTH_TOKEN = token
 
         # Extract user data
-        self.user_id = response_data.get("Id")
-        self.current_user = f"{response_data.get('FirstName', '')} {response_data.get('LastName', '')}".strip()
+        self.app.user_id = response_data.get("Id")
+        self.app.current_user = f"{response_data.get('FirstName', '')} {response_data.get('LastName', '')}".strip()
         
-        if not self.current_user:
-            self.current_user = self.email_entry.get().strip()
-
+        if not self.app.current_user:
+            self.app.current_user = self.email_entry.get().strip()
 
         # Update status and proceed to dashboard
         if hasattr(self, 'status_label') and self.status_label.winfo_exists():
             self.status_label.config(text="Login successful! Loading dashboard...", fg='#38a169')
             
-        self.root.after(1000, lambda: self.handle_successful_login(self.current_user))
+        self.root.after(1000, lambda: self.app.handle_successful_login(self.app.current_user))

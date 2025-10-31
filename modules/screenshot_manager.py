@@ -1,4 +1,5 @@
 import os
+import sys
 import threading
 import time
 import random
@@ -13,7 +14,17 @@ class ScreenshotManager:
         self.screenshot_running = False
         self.screenshot_interval = self.generate_random_interval()
         self.screenshot_count = 0
-        self.screenshot_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Screenshots")
+        # self.screenshot_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Screenshots")
+
+        if getattr(sys, 'frozen', False):
+            # Running as compiled executable
+            base_path = os.path.dirname(sys.executable)
+        else:
+            # Running as script
+            base_path = os.path.dirname(os.path.abspath(__file__))
+            
+        self.screenshot_folder = os.path.join(base_path, "Screenshots")
+        print(f"📁 Screenshot folder path: {self.screenshot_folder}")
         
         self.create_screenshot_folder()
         
@@ -39,7 +50,7 @@ class ScreenshotManager:
             self.screenshot_thread = threading.Thread(target=self._screenshot_loop, daemon=True)
             self.screenshot_thread.start()
             print(f"Screenshot capture started with first interval: {self.screenshot_interval} seconds")
-
+            print(f"✅ Screenshot thread alive: {self.screenshot_thread.is_alive()}")
 
     def stop_screenshot_capture(self):
         """Stop automatic screenshot capture"""

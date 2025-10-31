@@ -23,7 +23,6 @@ class IdleMonitor:
         self.monitoring = False
         print("🛑 Idle monitor stopped")
     
-    
     def _monitor_loop(self):
         """Main monitoring loop"""
         print("🔄 Idle monitor running...")
