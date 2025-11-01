@@ -12,6 +12,7 @@ sys.path.insert(0, current_dir)
 from modules.idle_monitor import IdleMonitor
 from modules.keyboard_monitor import KeyboardMonitor
 from modules.screenshot_manager import ScreenshotManager
+from modules.web_sync import WebSyncManager
 from ui.login_ui import LoginUI
 
 class ChinTamTimerApp:
@@ -35,6 +36,7 @@ class ChinTamTimerApp:
         self.idle_monitor = IdleMonitor(self)
         self.keyboard_monitor = KeyboardMonitor(self)
         self.screenshot_manager = ScreenshotManager(self)
+        self.web_sync = WebSyncManager(self)
         
         # Global variables
         self.AUTH_TOKEN = None
@@ -167,11 +169,34 @@ class ChinTamTimerApp:
         # self.screenshot_manager.start_screenshot_capture()
         # print("Screenshot Capture start after login")
 
+        # start web sync
+        # self.root.after(2000, self.start_web_sync)
+
         # Import and setup dashboard UI
         from ui.dashboard_ui import DashboardUI
         self.dashboard_ui = DashboardUI(self.root, self)
+
         self.root.geometry("700x700")
         self.center_window()
+
+        # start web sync
+        self.web_sync.start_sync()
+        print("🔗 Web sync started after login")
+
+        self.root.after(2000, self.check_initial_work_status)  # Check after 2 seconds
+
+    def check_initial_work_status(self):
+        """Check if work is already running on web when app starts"""
+        print("🔍 Checking initial work status from web...")
+        if hasattr(self, 'web_sync'):
+            self.web_sync.force_sync()  # Force immediate synchronization
+
+    def start_web_sync(self):
+
+        """start web syncronization"""
+        if self.work_started:
+            self.web_sync.start_sync()
+
 
     def start_work(self):
         """start work - call login time API"""
@@ -264,6 +289,7 @@ class ChinTamTimerApp:
         self.idle_monitor.stop_monitoring()
         self.keyboard_monitor.stop_monitoring()
         self.screenshot_manager.stop_screenshot_capture()
+        self.web_sync.stop_sync()
 
         #reset timer
         self.start_time = 0

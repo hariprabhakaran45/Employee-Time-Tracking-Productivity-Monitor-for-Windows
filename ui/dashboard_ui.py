@@ -157,9 +157,12 @@ class DashboardUI:
         self.logout_button.config(state='disabled', bg='#a0aec0')
 
         # Start timer
-        self.app.start_time = time.time()
-        self.app.timer_running = True
-        self.update_timer()
+        if not self.app.timer_running:
+            self.app.start_time = time.time()
+            self.app.timer_running = True
+            self.update_timer()
+
+        print("✅ UI updated for work start")
 
     def update_work_stopped_ui(self):
         """update ui when works stop"""
@@ -196,6 +199,8 @@ class DashboardUI:
         self.stop_work_button.config(state='normal', bg='#e53e3e')
         self.start_break_button.config(state='normal', bg='#ed8936')
         self.logout_button.config(state='disabled', bg='#a0aec0')  # Disable logout during work
+
+        self.root.after(3000, lambda:self.app.start_web_sync())
         
         # Start timer display
         self.update_timer()
