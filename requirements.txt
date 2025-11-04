@@ -2,8 +2,11 @@
 ## requirements.txt
 
 ```txt
+tkinter
 requests==2.31.0
 Pillow==10.0.1
 pynput==1.7.6
-pywin32==306
+pywin32==306; sys_platform == 'win32'
 pyjwt==2.8.0
+pyautogui
+pystray 
