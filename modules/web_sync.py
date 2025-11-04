@@ -154,12 +154,12 @@ class WebSyncManager:
             print("✅ UI updated for web break")
 
         # Show BIG notification
-        try:
-            import tkinter.messagebox as messagebox
-            messagebox.showinfo("BREAK STARTED" , "Break Started"
-                              )
-        except Exception as e:
-            print(f"❌ Notification error: {e}")
+        # try:
+        #     import tkinter.messagebox as messagebox
+        #     messagebox.showinfo("BREAK STARTED" , "Break Started"
+        #                       )
+        # except Exception as e:
+        #     print(f"❌ Notification error: {e}")
 
         print("✅ BREAK START SYNCHRONIZED FROM WEB DASHBOARD")
 
@@ -186,12 +186,12 @@ class WebSyncManager:
             print("✅ UI updated after web break")
 
         # Show BIG notification
-        try:
-            import tkinter.messagebox as messagebox
-            messagebox.showinfo("BREAK ENDED" , "Break ended"
-                              )
-        except Exception as e:
-            print(f"❌ Notification error: {e}")
+        # try:
+        #     import tkinter.messagebox as messagebox
+        #     messagebox.showinfo("BREAK ENDED" , "Break ended"
+        #                       )
+        # except Exception as e:
+        #     print(f"❌ Notification error: {e}")
 
         print("✅ BREAK END SYNCHRONIZED FROM WEB DASHBOARD")
 

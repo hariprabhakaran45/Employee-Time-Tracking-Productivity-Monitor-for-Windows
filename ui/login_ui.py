@@ -22,10 +22,6 @@ class LoginUI:
         # Enable close button on login screen
         self.enable_close_button()
 
-        # Load logo if not already loaded
-        if not hasattr(self.app, 'logo_images') or not self.app.logo_images:
-            self.load_logo()
-
         # Main container with gradient-like background
         main_container = tk.Frame(self.root, bg='#f0f2f5')
         main_container.pack(fill='both', expand=True)
@@ -39,7 +35,7 @@ class LoginUI:
         logo_frame = tk.Frame(header_frame, bg='#667eea')
         logo_frame.pack(expand=True)
 
-        # Use actual logo if available, otherwise fallback to emoji
+        # Use logo from app if available, otherwise fallback to emoji
         if hasattr(self.app, 'logo_images') and self.app.logo_images and 'login' in self.app.logo_images:
             logo_icon = tk.Label(logo_frame, image=self.app.logo_images['login'], 
                                 bg='#667eea')
@@ -48,13 +44,6 @@ class LoginUI:
             logo_icon = tk.Label(logo_frame, text="⏱️", font=('Arial', 48), 
                                 bg='#667eea', fg='white')
             logo_icon.pack(pady=(20, 10))
-
-        # Company Name
-        company_label = tk.Label(logo_frame, text="ChinTam Technologies", 
-                                font=('Arial', 24, 'bold'), fg='white', bg='#667eea')
-        company_label.pack()
-
-        
 
         # Login Form Container with card-like appearance
         form_container = tk.Frame(main_container, bg='white', relief='flat', 
@@ -172,41 +161,6 @@ class LoginUI:
         """Do nothing when close button is clicked on dashboard"""
         pass
 
-    def load_logo(self):
-        """Load and resize logo images for different uses"""
-        try:
-            # Initialize logo_images in app if not exists
-            if not hasattr(self.app, 'logo_images'):
-                self.app.logo_images = {}
-
-            # Load the logo file
-            logo_path = "logo.png"
-            if not os.path.exists(logo_path):
-                print("⚠️ Logo file not found, using fallback")
-                self.app.logo_images = None
-                return
-
-            original_logo = Image.open(logo_path)
-            original_width, original_height = original_logo.size
-            print(f'Original Dimension: {original_width}x{original_height}')
-
-            # Resize for login screen (larger)
-            login_size = (140, 110)
-            login_logo = original_logo.resize(login_size, Image.Resampling.LANCZOS)
-            self.app.logo_images['login'] = ImageTk.PhotoImage(login_logo)
-            
-            # Resize for dashboard header (smaller)
-            header_size = (50, 50)
-            header_logo = original_logo.resize(header_size, Image.Resampling.LANCZOS)
-            self.app.logo_images['header'] = ImageTk.PhotoImage(header_logo)
-            
-            print("✅ Logo loaded successfully")
-            
-        except Exception as e:
-            print(f"❌ Logo loading error: {e}")
-            # Fallback to text if logo can't be loaded
-            self.app.logo_images = None
-
     def login(self):
         """Handle login process"""
         email = self.email_entry.get().strip()
@@ -237,11 +191,12 @@ class LoginUI:
         """Process the login API response"""
         # Only update UI if we're still on login screen
         if hasattr(self, 'login_button') and self.login_button.winfo_exists():
-            self.login_button.config(state='normal', text="SIGN IN", bg='#667eea')
+            self.login_button.config(state='normal', text="Login", bg='#667eea')
         
         if not result.get("success"):
-            error_msg = result.get("error", "Unknown error")
-            messagebox.showerror("Login Failed", error_msg)
+            error_msg = result.get("error", "Login failed")
+            messagebox.showerror("Email id or Passwword is incorrect",
+                                   "Please enter correct email id and password")
             if hasattr(self, 'status_label') and self.status_label.winfo_exists():
                 self.status_label.config(text="Login failed", fg='#e53e3e')
             return

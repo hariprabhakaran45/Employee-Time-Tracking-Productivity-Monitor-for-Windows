@@ -454,7 +454,7 @@ class DashboardUI:
     def process_break_response(self, result, api_name):
         """Process break API response"""
         if result.get("success"):
-            messagebox.showinfo("Success", f"{api_name} recorded successfully!")
+            pass
         else:
             error_msg = result.get("error", "Unknown error occurred")
             messagebox.showerror("API Error", f"Failed to record {api_name}:\n\nError: {error_msg}")
