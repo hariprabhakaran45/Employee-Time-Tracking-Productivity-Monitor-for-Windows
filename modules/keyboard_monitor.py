@@ -6,7 +6,7 @@ class KeyboardMonitor:
     def __init__(self, app_instance):
         self.app = app_instance
        
-        self.key_threshold = 10  # Minimum 10 seconds to trigger break
+        self.key_threshold = 60  # Minimum 60 seconds to trigger break
         self.key_pressed = set()
         self.key_start_time = {}
         self.monitoring = False
@@ -89,7 +89,7 @@ class KeyboardMonitor:
             print(f"Keyboard release monitoring error: {e}")
 
     def _monitor_key_hold(self, key):
-        """Monitor key hold duration and start break after 10 seconds"""
+        """Monitor key hold duration and start break after 60 seconds"""
         start_time = self.key_start_time.get(key)
         if not start_time:
             return  
@@ -97,7 +97,7 @@ class KeyboardMonitor:
         while (key in self.key_pressed and self.monitoring and not self.keyboard_break_active):
             elapsed_time = time.time() - start_time
 
-            # Start break only after 10 seconds of continuous key press
+            # Start break only after 60 seconds of continuous key press
             if (elapsed_time >= self.key_threshold and self.app.monitor_idle_flag and key in self.key_pressed):
                 print(f"🔑 Key '{key}' held for {elapsed_time:.1f}s - starting break")
                 # Calculate total break duration (from initial press to now)
@@ -107,7 +107,7 @@ class KeyboardMonitor:
             time.sleep(0.1)
 
     def start_keyboard_break(self, key, hold_duration, total_break_duration):
-        """Start break due to key held for 10+ seconds"""
+        """Start break due to key held for 60+ seconds"""
         if self.keyboard_break_active:
             return  
         
