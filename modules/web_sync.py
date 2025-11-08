@@ -32,7 +32,7 @@ class WebSyncManager:
         while self.sync_running:
             try:
                 self.last_sync_time = datetime.now()
-                print(f"🔄 SYNC CHECK at {self.last_sync_time.strftime('%H:%M:%S')}")
+                # print(f"🔄 SYNC CHECK at {self.last_sync_time.strftime('%H:%M:%S')}")
                 
                 self.check_break_status()  # Check breaks FIRST
                 self.check_work_status()
@@ -53,28 +53,28 @@ class WebSyncManager:
             return
 
         try:
-            print("🎯 CHECKING BREAK STATUS...")
+            # print("🎯 CHECKING BREAK STATUS...")
             result = self.app.make_api_request("GET", "/EmployeeBreak/TodayStatus")
             
             if result.get("success"):
                 response_data = result.get("data", {})
                 breaks_data = response_data.get("attendanceData", [])
                 
-                print(f"📊 Found {len(breaks_data)} break records")
+                # print(f"📊 Found {len(breaks_data)} break records")
                 
                 # Check if there's any active break (BreakEnd is null means break is active)
                 current_break_active = False
                 active_break = None
                 
                 for break_record in breaks_data:
-                    print(f"  - Break ID: {break_record.get('Id')}, Start: {break_record.get('BreakStart')}, End: {break_record.get('BreakEnd')}")
+                    # print(f"  - Break ID: {break_record.get('Id')}, Start: {break_record.get('BreakStart')}, End: {break_record.get('BreakEnd')}")
                     if break_record.get("BreakEnd") is None:
                         current_break_active = True
                         active_break = break_record
                         print(f"🎯 ACTIVE BREAK FOUND: {active_break}")
                         break
                 
-                print(f"🔍 WEB BREAK: {current_break_active}, LOCAL BREAK: {self.app.on_break}, LAST BREAK: {self.last_break_status}")
+                # print(f"🔍 WEB BREAK: {current_break_active}, LOCAL BREAK: {self.app.on_break}, LAST BREAK: {self.last_break_status}")
                 
                 # If break status changed
                 if self.last_break_status != current_break_active:

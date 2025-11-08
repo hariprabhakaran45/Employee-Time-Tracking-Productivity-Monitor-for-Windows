@@ -31,6 +31,10 @@ class ChinTamTimerApp:
         self.root.resizable(False, False)
         self.root.configure(bg='#f0f2f5')
 
+        self.set_window_icon()
+
+        
+
         # System tray variables
         self.tray_icon = None
         self.is_minimized_to_tray = False
@@ -41,6 +45,7 @@ class ChinTamTimerApp:
 
         # Store logo images - initialize first
         self.logo_images = {}
+        self.load_logo()
         
         # Load logo IMMEDIATELY before any UI
         self.load_logo()
@@ -260,6 +265,23 @@ class ChinTamTimerApp:
         """Get current year dynamically"""
         from datetime import datetime
         return datetime.now().year
+    
+    def set_window_icon(self):
+        try:
+            from embedded_logo import create_ico_file
+
+            ico_path = create_ico_file()
+
+            if ico_path and os.path.exists(ico_path):
+                self.root.iconbitmap(ico_path)
+                print("✅ Window icon set from embedded logo")
+
+            else:
+                print("❌ Could not create icon file, using default")
+
+            
+        except Exception as e:
+            print(f"❌ Error setting window icon: {e}")
 
     def center_window(self):
         """Center the window on screen"""
