@@ -2,7 +2,7 @@ import ctypes
 import win32api
 
 class WindowsIdleDetector:
-    def __init__(self, threshold_seconds=10):
+    def __init__(self, threshold_seconds=120):
         self.threshold = threshold_seconds
 
     def get_idle_time(self):
