@@ -7,6 +7,8 @@ import pystray
 from PIL import Image, ImageDraw, ImageTk
 import base64
 from io import BytesIO
+import ttkbootstrap as ttk
+from ttkbootstrap.constants import *
 
 # Add the current directory to Python path
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -23,13 +25,18 @@ from embedded_logo1 import get_embedded_logo1
 
 class ChinTamTimerApp:
     def __init__(self):
-        self.root = tk.Tk()
-        self.root.title("ChinTam - Employee Timer System")
+        self.root = ttk.Window(
+            title="ChinTam - Employee Timer System", 
+            themename="superhero", 
+            size=(700, 700),
+            
+        )
+       
         
         # Set fixed window size
         self.root.geometry("700x700")
         self.root.resizable(False, False)
-        self.root.configure(bg='#f0f2f5')
+       
 
         self.set_window_icon()
 
@@ -83,15 +90,26 @@ class ChinTamTimerApp:
             embedded_logo = get_embedded_logo()
             if embedded_logo:
                 print(f"✅ Embedded logo loaded, size: {embedded_logo.size}")
-                
-                # Resize for login screen (larger)
-                login_size = (140, 110)
+                if embedded_logo.mode != 'RGBA':
+                    embedded_logo = embedded_logo.convert('RGBA')
+                    print("✅ Converted logo to RGBA mode")
+                # calculate logo
+                original_width, original_height = embedded_logo.size
+                original_ratio = original_width / original_height
+
+
+                # Resize for login screen (larger) - maintain aspect ratio
+                login_height = 110
+                login_width = int(login_height * original_ratio)
+                login_size = (login_width, login_height)
                 login_logo = embedded_logo.resize(login_size, Image.Resampling.LANCZOS)
                 self.logo_images['login'] = ImageTk.PhotoImage(login_logo)
                 print("✅ Login logo created")
                 
                 # Resize for dashboard header (smaller)
-                header_size = (50, 50)
+                header_height = 50
+                header_width = int(header_height * original_ratio)
+                header_size = (header_width, header_height)
                 header_logo = embedded_logo.resize(header_size, Image.Resampling.LANCZOS)
                 self.logo_images['header'] = ImageTk.PhotoImage(header_logo)
                 print("✅ Header logo created")
@@ -120,8 +138,8 @@ class ChinTamTimerApp:
             draw = ImageDraw.Draw(login_img)
             # Draw a simple clock
             draw.ellipse([20, 10, 120, 100], outline='white', width=4)
-            draw.line([70, 55, 70, 30], fill='white', width=4)  # Hour hand
-            draw.line([70, 55, 100, 55], fill='white', width=3)  # Minute hand
+            draw.line([70, 55, 70, 30], fill='white', width=4)  
+            draw.line([70, 55, 100, 55], fill='white', width=3) 
             self.logo_images['login'] = ImageTk.PhotoImage(login_img)
             print("✅ Fallback login logo created")
             
@@ -201,7 +219,7 @@ class ChinTamTimerApp:
         """Minimize the application to system tray"""
         if not self.is_minimized_to_tray:
             self.is_minimized_to_tray = True
-            self.root.withdraw()  # Hide the main window
+            self.root.withdraw()  
             
             # Create tray icon if it doesn't exist
             if not self.tray_icon:
@@ -370,20 +388,20 @@ class ChinTamTimerApp:
         from ui.dashboard_ui import DashboardUI
         self.dashboard_ui = DashboardUI(self.root, self)
 
-        self.root.geometry("700x700")
+        self.root.geometry("700x600")
         self.center_window()
 
         # start web sync
         self.web_sync.start_sync()
         print("🔗 Web sync started after login")
 
-        self.root.after(2000, self.check_initial_work_status)  # Check after 2 seconds
+        self.root.after(2000, self.check_initial_work_status)  
 
     def check_initial_work_status(self):
         """Check if work is already running on web when app starts"""
         print("🔍 Checking initial work status from web...")
         if hasattr(self, 'web_sync'):
-            self.web_sync.force_sync()  # Force immediate synchronization
+            self.web_sync.force_sync() 
 
     def start_web_sync(self):
         """start web syncronization"""

@@ -1,4 +1,4 @@
-# Employee-Time-Tracking-Productivity-Monitor-for-Windows
+# CTION Desktop Tracker 
 
 A comprehensive desktop application for tracking employee work hours, breaks, and productivity with automatic idle detection and keyboard monitoring.
 
@@ -6,6 +6,10 @@ A comprehensive desktop application for tracking employee work hours, breaks, an
 
 The application is now available as a compiled executable file (.exe) that can run directly on Windows systems without requiring Python installation.
 
+### Download and Run
+1. Download the `CTION.exe` file
+2. Double-click to launch the application
+3. No additional installation or dependencies required
 
 ## Features
 
@@ -30,9 +34,15 @@ The application is now available as a compiled executable file (.exe) that can r
 - Responsive controls and real-time status updates
 - Professional branding with company logo support
 
-## Installation 
+## Installation Options
 
-###  Run from Source Code
+### Option 1: Use Pre-built Executable (Recommended)
+1. Download `CTION.exe` from the distribution folder
+2. Place the executable in your desired location
+3. Double-click to run immediately
+4. No installation or technical setup required
+
+### Option 2: Run from Source Code
 #### Prerequisites
 - Python 3.7 or higher
 - Windows OS (required for system idle detection)
@@ -42,7 +52,6 @@ The application is now available as a compiled executable file (.exe) that can r
 pip install -r requirements.txt 
 
 #build the application
-pyinstaller --onefile --windowed --add-data "logo.png;." --hidden-import=pynput.keyboard._win32 --hidden-import=pynput.mouse._win32 --hidden-import=PIL --hidden-import=PIL._imaging --hidden-import=PIL._imagingft --hidden-import=pyautogui --hidden-import=pyscreeze --hidden-import=pythoncom --hidden-import=pywintypes --collect-all pynput --collect-all PIL --collect-all pyautogui --collect-all pyscreeze  main.py
-
+pyinstaller --onefile --windowed --icon=ction_logo.ico  --hidden-import=pynput.keyboard._win32 --hidden-import=pynput.mouse._win32 --hidden-import=PIL --hidden-import=PIL._imaging --hidden-import=PIL._imagingft --hidden-import=pyautogui --hidden-import=pyscreeze --hidden-import=pythoncom --hidden-import=pywintypes --collect-all pynput --collect-all PIL --collect-all pyautogui --collect-all pyscreeze --name CTION main.py
 #or 
-pyinstaller build.spec
+.\final_distribution.bat

@@ -2,13 +2,15 @@ import threading
 import time
 import requests
 from datetime import datetime
+import ttkbootstrap as ttk
+from ttkbootstrap.constants import *
 
 class WebSyncManager:
     def __init__(self, app_instance):
         self.app = app_instance
         self.sync_thread = None
         self.sync_running = False
-        self.sync_interval = 1  # 10 seconds for faster response
+        self.sync_interval = 1  
         self.last_break_status = None
         self.last_work_status = None
         self.last_sync_time = None
@@ -149,8 +151,9 @@ class WebSyncManager:
             print("✅ Timer paused for web break")
             
             # Update UI to show break active
-            self.app.dashboard_ui.start_break_button.config(state='disabled', bg='#a0aec0')
-            self.app.dashboard_ui.stop_break_button.config(state='normal', bg='#38a169')
+            self.app.dashboard_ui.start_break_button.config(state='disabled')
+            self.app.dashboard_ui.stop_break_button.config(state='normal')
+            self.app.dashboard_ui.stop_work_button.config(state='disabled')
             print("✅ UI updated for web break")
 
         # Show BIG notification
@@ -181,8 +184,9 @@ class WebSyncManager:
             print("✅ Timer resumed after web break")
             
             # Update UI to show break inactive
-            self.app.dashboard_ui.start_break_button.config(state='normal', bg='#ed8936')
-            self.app.dashboard_ui.stop_break_button.config(state='disabled', bg='#a0aec0')
+            self.app.dashboard_ui.start_break_button.config(state='normal')
+            self.app.dashboard_ui.stop_break_button.config(state='disabled')
+            self.app.dashboard_ui.stop_work_button.config(state='normal')
             print("✅ UI updated after web break")
 
         # Show BIG notification
@@ -257,3 +261,9 @@ class WebSyncManager:
         print("🔄 FORCING IMMEDIATE WEB SYNC...")
         self.check_break_status()
         self.check_work_status()
+
+   
+
+                
+          
+        

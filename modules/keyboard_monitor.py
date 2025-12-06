@@ -5,16 +5,15 @@ from pynput import keyboard
 class KeyboardMonitor:
     def __init__(self, app_instance):
         self.app = app_instance
-        self.currently_pressed = set()  
-        self.active_tracking = {}  
+        self.currently_pressed = set()
+        self.active_tracking = {}
         self.long_press_threshold = 60  
-        self.stale_key_interval = 3  
+        self.stale_key_interval = 3 
         self.monitoring = False
         self.listener = None
         self.keyboard_break_active = False
         self.break_trigger_key = None
         self.last_cleanup_time = time.time()
-        self.ignore_subsequent_keys = False  
         
         # Modifier keys mapping
         self.modifier_keys = {
@@ -42,7 +41,7 @@ class KeyboardMonitor:
             self.monitoring = True
             self.listener = keyboard.Listener(on_press=self.on_key_press, on_release=self.on_key_release)
             self.listener.start()
-            print("⌨️ Keyboard monitoring started (First Key Only Mode)")
+            print("⌨️ Keyboard monitoring started (Smart Filtering Mode)")
     
     def stop_monitoring(self):
         """Stop keyboard monitoring"""
@@ -54,7 +53,6 @@ class KeyboardMonitor:
             self.active_tracking.clear()
             self.keyboard_break_active = False
             self.break_trigger_key = None
-            self.ignore_subsequent_keys = False
             print("⌨️ Keyboard monitoring stopped")
     
     def _cleanup_all_threads(self):
@@ -63,7 +61,7 @@ class KeyboardMonitor:
             self.active_tracking['long_press_thread'] = None
     
     def on_key_press(self, key):
-        """Handle key press events - Only track first key in combination"""
+        """Handle key press events with comprehensive filtering"""
         try:
             current_time = time.time()
             
@@ -72,33 +70,32 @@ class KeyboardMonitor:
                 self._cleanup_stale_keys()
                 self.last_cleanup_time = current_time
             
-            
+            # Add key to currently pressed set
             self.currently_pressed.add(key)
-            
-            # If we're already tracking a key and break is not active, ignore subsequent keys
-            if (self.active_tracking and 
-                not self.active_tracking.get('long_press_triggered', False) and
-                not self.keyboard_break_active):
-                
-                key_id = self._get_key_id(key)
-                print(f"🚫 Ignoring subsequent key press: {key_id} (Already tracking first key)")
-                return
-            
-            # If break is active, ignore all key presses
-            if self.keyboard_break_active:
-                key_id = self._get_key_id(key)
-                
-                return
             
             # Get key identifier
             key_id = self._get_key_id(key)
             
-            # Skip problematic keys
-            if self._is_problematic_key(key_id):
-                print(f"🚫 Skipping problematic key: {key_id}")
+            print(f"🎹 RAW PRESS: {key} -> {key_id}")
+            
+            # COMPREHENSIVE FILTERING - Skip if any condition matches
+            if self._should_skip_key(key, key_id):
                 return
             
-            # Start tracking this key (first key in combination)
+        
+            if (self.active_tracking and 
+                not self.active_tracking.get('long_press_triggered', False) and
+                not self.keyboard_break_active):
+                
+                print(f"🚫 Ignoring subsequent key: {key_id} (Already tracking {self.active_tracking.get('key_id')})")
+                return
+            
+            # If break is active, ignore all key presses
+            if self.keyboard_break_active:
+                print(f"⏸️ Break active, ignoring: {key_id}")
+                return
+            
+            # Start tracking this key (first VALID key in combination)
             self.active_tracking = {
                 'key_id': key_id,
                 'key_obj': key,
@@ -109,8 +106,7 @@ class KeyboardMonitor:
             }
             
             key_type = "Modifier" if key in self.modifier_keys else "Regular"
-            print(f"🔑 Tracking FIRST key: {key_type} '{key_id}' at {current_time}")
-            print(f"🔑 Currently pressed keys: {[self._get_key_id(k) for k in self.currently_pressed]}")
+            print(f"🔑 Tracking key: {key_type} '{key_id}'")
             
             # Start background thread to check for long press
             long_press_thread = threading.Thread(
@@ -125,30 +121,149 @@ class KeyboardMonitor:
         except Exception as e:
             print(f"Keyboard press monitoring error: {e}")
     
+    def _should_skip_key(self, key, key_id):
+        """Comprehensive key filtering - returns True if key should be skipped"""
+        key_str = str(key_id)
+        
+        # 1. Skip ALL control characters (ASCII 0-31, 127)
+        if self._is_control_character(key, key_id):
+            print(f"🚫 Skipping control character: {key_id}")
+            return True
+        
+        # 2. Skip modifier-generated characters (when modifiers are pressed)
+        if self._is_modifier_generated(key, key_id):
+            print(f"🚫 Skipping modifier-generated: {key_id}")
+            return True
+        
+        # 3. Skip virtual key codes and special system keys
+        if self._is_system_key(key, key_id):
+            print(f"🚫 Skipping system key: {key_id}")
+            return True
+        
+        # 4. Skip non-printable and special Unicode characters
+        if self._is_special_unicode(key_id):
+            print(f"🚫 Skipping special Unicode: {key_id}")
+            return True
+        
+        # 5. Skip keys that are part of complex combinations
+        if self._is_complex_combination(key_id):
+            print(f"🚫 Skipping complex combination: {key_id}")
+            return True
+        
+        return False
+    
+    def _is_control_character(self, key, key_id):
+        """Check if key is a control character"""
+        if hasattr(key, 'char') and key.char:
+            char_code = ord(key.char)
+            # ASCII control characters (0-31, 127) and C1 controls (128-159)
+            if char_code <= 31 or char_code == 127 or (128 <= char_code <= 159):
+                return True
+        
+        # Also check key_id string for control patterns
+        key_str = str(key_id)
+        if 'control_' in key_str or 'char_\\u00' in key_str:
+            return True
+            
+        return False
+    
+    def _is_modifier_generated(self, key, key_id):
+        """Check if key is generated by modifier combinations"""
+        # If modifiers are currently pressed and this is a character key
+        if (hasattr(key, 'char') and key.char and
+            any(mod in self.currently_pressed for mod in self.modifier_keys)):
+            return True
+        
+        # Specific patterns for modifier combinations
+        key_str = str(key_id)
+        modifier_patterns = ['char_‼', 'char_↑', 'char_↓', 'char_→', 'char_←', 'char_↨', 'char_☺']
+        if any(pattern in key_str for pattern in modifier_patterns):
+            return True
+            
+        return False
+    
+    def _is_system_key(self, key, key_id):
+        """Check if key is a system/virtual key"""
+        key_str = str(key_id)
+        
+        # Virtual key codes
+        if key_str.startswith('vkey_'):
+            return True
+        
+        # Special system keys
+        system_patterns = ['key_<222>', 'key_<65032>', 'key_<0>', 'key_none', 'key_unknown']
+        if any(pattern in key_str for pattern in system_patterns):
+            return True
+        
+        # IME and language keys
+        ime_patterns = ['ime', 'kana', 'hanja', 'kanji', 'lang']
+        if any(pattern in key_str for pattern in ime_patterns):
+            return True
+            
+        return False
+    
+    def _is_special_unicode(self, key_id):
+        """Check for special Unicode characters"""
+        key_str = str(key_id)
+        
+        if not key_str.startswith('char_'):
+            return False
+            
+        # Extract the character part
+        if len(key_str) > 5:
+            char_part = key_str[5:]
+            if char_part:
+                # Skip if it's a single special character (not alphanumeric)
+                if len(char_part) == 1 and not char_part.isalnum() and not char_part.isspace():
+                    special_chars = '!@#$%^&*()_+-=[]{}|;:,.<>?/`~"\'\\'
+                    if char_part in special_chars:
+                        return False  # Allow common punctuation
+                    return True  # Block other special characters
+                
+                # Skip if it contains Unicode symbols
+                if any(ord(c) > 127 for c in char_part):
+                    common_allowed = ['€', '£', '¥', '©', '®', '™']  
+                    if char_part not in common_allowed:
+                        return True
+        
+        return False
+    
+    def _is_complex_combination(self, key_id):
+        """Check for complex key combinations"""
+        key_str = str(key_id)
+        
+        # Skip keys that look like they're part of complex combinations
+        complex_patterns = ['Ctrl+', 'Shift+', 'Alt+', 'Cmd+', '++', '+-']
+        if any(pattern in key_str for pattern in complex_patterns):
+            return True
+            
+        return False
+    
     def on_key_release(self, key):
         """Handle key release events"""
         try:
             key_id = self._get_key_id(key)
             
+            print(f"🎹 RAW RELEASE: {key} -> {key_id}")
+            
             # Remove key from currently pressed set
             if key in self.currently_pressed:
                 self.currently_pressed.remove(key)
+                print(f"📤 Removed from pressed: {key_id}")
+            else:
+                print(f"❓ Release but not in pressed: {key_id}")
             
-            print(f"🔑 Key released: {key_id}")
-            print(f"🔑 Break active: {self.keyboard_break_active}")
-            print(f"🔑 Trigger key: {self.break_trigger_key}")
-            print(f"🔑 Remaining pressed keys: {[self._get_key_id(k) for k in self.currently_pressed]}")
+            print(f"📋 Remaining pressed: {[self._get_key_id(k) for k in self.currently_pressed]}")
             
-            # If we're in a break AND this is the key that triggered the break
+            # break AND this is the key that triggered the break
             if (self.keyboard_break_active and 
                 self.break_trigger_key and 
                 key_id == self.break_trigger_key):
                 
-                print(f"🎯 Break trigger key released: {key_id} - Ending break")
+                print(f"🎯 Break trigger released: {key_id} - Ending break")
                 self.end_keyboard_break()
                 return
             
-            # Also check if this key was the active tracking key
             if (self.active_tracking and 
                 self.active_tracking.get('key_id') == key_id and
                 self.active_tracking.get('long_press_triggered') and
@@ -158,7 +273,6 @@ class KeyboardMonitor:
                 self.end_keyboard_break()
                 return
             
-           
             if (self.active_tracking and 
                 self.active_tracking.get('key_id') == key_id and
                 not self.keyboard_break_active):
@@ -177,48 +291,39 @@ class KeyboardMonitor:
         print("🧹 Active tracking cleared")
     
     def _get_key_id(self, key):
-        """Get consistent key identifier"""
+        """Simple and consistent key identification"""
         try:
             # Handle modifier keys
             if key in self.modifier_keys:
                 return self.modifier_keys[key]
             
-            
+            # Handle character keys
             if hasattr(key, 'char') and key.char:
+                # For control characters, create a consistent ID
+                char_code = ord(key.char)
+                if char_code <= 31 or char_code == 127:
+                    return f"control_{char_code:02x}"
                 return f"char_{key.char}"
             
-           
+            # Handle special keys
             if hasattr(key, 'name') and key.name:
                 return f"name_{key.name}"
             
-            
-            return f"key_{str(key).split('.')[-1]}"
+            # Fallback - simple string representation
+            key_str = str(key)
+            if key_str.startswith('Key.'):
+                return f"key_{key_str[4:]}"
+            return f"key_{key_str}"
             
         except Exception as e:
             return f"error_{hash(str(key)) % 10000}"
-    
-    def _is_problematic_key(self, key_id):
-        """Check if key is problematic"""
-        key_str = str(key_id).lower()
-        
-        # Virtual key codes
-        if key_str.startswith('vkey_'):
-            code = key_str[5:]
-            if code in ['222', '65032', '0']:
-                return True
-        
-        # Special/error keys
-        if key_str.startswith('special_') or key_str.startswith('error_'):
-            return True
-            
-        return False
     
     def _check_long_press(self, key_id, press_time):
         """Check if key is pressed long enough to trigger break"""
         try:
             print(f"⏰ Long press check: {key_id} for {self.long_press_threshold}s")
             
-            
+            # Wait for the long press threshold
             time.sleep(self.long_press_threshold)
             
             print(f"⏰ Long press wakeup: {key_id}")
@@ -258,7 +363,7 @@ class KeyboardMonitor:
             print(f"❌ Break canceled: break already active")
             return False
             
-        
+        # Check if the key is still physically pressed
         original_key = self.active_tracking.get('key_obj')
         if original_key not in self.currently_pressed:
             print(f"❌ Break canceled: key {key_id} no longer pressed")
@@ -300,6 +405,8 @@ class KeyboardMonitor:
             
             
             self.app.root.after(0, self._stop_monitoring_during_break)
+
+            
             
             # Call API in background
             threading.Thread(target=self._call_break_start_api, 
@@ -318,7 +425,11 @@ class KeyboardMonitor:
             print("📷 Screenshot capture stopped")
             
             self.app.dashboard_ui.pause_timer()
+
             print("⏱️ Timer paused")
+            self.app.dashboard_ui.start_break_button.config(state='disabled')
+            self.app.dashboard_ui.stop_break_button.config(state='normal')
+            self.app.dashboard_ui.stop_work_button.config(state='disabled')
         except Exception as e:
             print(f"Stop monitoring error: {e}")
     
@@ -370,6 +481,9 @@ class KeyboardMonitor:
             
             self.app.dashboard_ui.resume_timer()
             print("⏱️ Timer resumed")
+            self.app.dashboard_ui.start_break_button.config(state='normal')
+            self.app.dashboard_ui.stop_break_button.config(state='disabled')
+            self.app.dashboard_ui.stop_work_button.config(state='normal')
         except Exception as e:
             print(f"Restart monitoring error: {e}")
     

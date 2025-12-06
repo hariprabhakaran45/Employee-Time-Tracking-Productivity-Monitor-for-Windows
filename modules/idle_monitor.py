@@ -45,6 +45,11 @@ class IdleMonitor:
                         
                         # Pause timer
                         self.app.dashboard_ui.pause_timer()
+                        self.app.dashboard_ui.start_break_button.config(state='disabled')
+                        self.app.dashboard_ui.stop_break_button.config(state='normal')
+                        self.app.dashboard_ui.stop_work_button.config(state='disabled')  
+
+
                         
                         if self.app.AUTH_TOKEN:
                             data = {
@@ -63,7 +68,7 @@ class IdleMonitor:
                 try:
                     idle_time = self.idle_detector.get_idle_time()
                     
-                    if idle_time < 1:  # User became active
+                    if idle_time < 1:  
                         self.on_break = False
                         elapsed_break = int(time.time() - self.break_start_time)
                         print(f"▶️ Break ended (duration: {elapsed_break}s)")
@@ -77,6 +82,9 @@ class IdleMonitor:
                         
                         # Resume timer
                         self.app.dashboard_ui.resume_timer()
+                        self.app.dashboard_ui.start_break_button.config(state='normal')
+                        self.app.dashboard_ui.stop_break_button.config(state='disabled')
+                        self.app.dashboard_ui.stop_work_button.config(state='normal')
                         
                         if self.app.AUTH_TOKEN:
                             result = self.app.make_api_request("POST", "/EmployeeBreak/End")
